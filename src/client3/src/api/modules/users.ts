@@ -40,11 +40,13 @@ export function saveUser(userId: string, user: User): Promise<User> {
   return axios.post(
       APP_BASE_PATH  + '/authoring/rest/userprofile/' + userId,
     user
-  )
+  ).then((response) => response.data)
 }
 
-export function registerUser(user: User) {
-  return axios.post(APP_BASE_PATH + '/register/rest/registeruser', user)
+export function registerUser(user: User): Promise<User> {
+  return axios
+    .post(APP_BASE_PATH + '/register/rest/registeruser', user)
+    .then((response) => response.data)
 }
 
 export function setUserWeblogAffiliation(

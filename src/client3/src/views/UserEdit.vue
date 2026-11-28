@@ -25,7 +25,14 @@
       <AppSuccessMessageBox
         :message="successMessage"
         @close-box="successMessage = null"
-      ></AppSuccessMessageBox>
+      >
+        <i18n-t v-if="showLoginLink" keypath="userEdit.userCanLogIn" tag="span">
+          <template #login>
+            <a :href="loginUrl">{{ $t('userEdit.loginLink') }}</a>
+          </template>
+        </i18n-t>
+        <template v-else>{{ successMessage }}</template>
+      </AppSuccessMessageBox>
       <AppErrorListMessageBox
         :in-error-obj="errorObj"
         @close-box="errorObj.errors = []"
@@ -136,33 +143,15 @@
               <label for="passwordConfirm">{{ $t('userEdit.passwordConfirm') }}</label>
             </td>
             <td class="field">
-              <div class="password-input-wrapper">
-                <input
-                    id="passwordConfirm"
-                    :type="showPasswordConfirm ? 'text' : 'password'"
-                    size="20"
-                    v-model="userBeingEdited.passwordConfirm"
-                    minlength="8"
-                    maxlength="20"
-                    autocomplete="new-password"
-                />
-                <button
-                    type="button"
-                    class="password-toggle"
-                    @click="showPasswordConfirm = !showPasswordConfirm"
-                    :aria-label="showPasswordConfirm ? 'Hide password' : 'Show password'"
-                    :aria-pressed="showPasswordConfirm"
-                    title="Toggle password visibility"
-                >
-                  <svg viewBox="0 0 24 24" width="18" height="18"
-                       fill="none" stroke="currentColor" stroke-width="2"
-                       stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/>
-                    <circle cx="12" cy="12" r="3"/>
-                    <path v-if="showPasswordConfirm" d="M3 3l18 18"/>
-                  </svg>
-                </button>
-              </div>
+              <input
+                id="passwordConfirm"
+                :type="showPassword ? 'text' : 'password'"
+                size="20"
+                v-model="userBeingEdited.passwordConfirm"
+                minlength="8"
+                maxlength="20"
+                autocomplete="new-password"
+              />
             </td>
             <td class="description"></td>
           </tr>
@@ -198,12 +187,13 @@ export default {
       userBeingEdited: {} as User,
       hideButtons: false,
       successMessage: null as string | null,
+      showLoginLink: false,
+      loginUrl: VITE_PUBLIC_PATH + '/app/login-redirect',
       errorObj: {
         errors: []
       } as ErrorObj,
       isFetching: true,
       showPassword: false,
-      showPasswordConfirm: false,
     }
   },
   computed: {
@@ -242,16 +232,17 @@ export default {
       this.messageClear()
       const userData = this.userBeingEdited
       try {
-        const response =
+        const savedUser =
           this.sessionInfo.authenticatedUser != null
             ? await api.saveUser(this.sessionInfo.authenticatedUser.id, userData)
             : await api.registerUser(userData)
-        this.userBeingEdited = 'data' in response ? response.data.user : response
+        this.userBeingEdited = savedUser
         if (!this.sessionInfo.authenticatedUser) {
           // user registration, hide the save/cancel buttons now
           this.hideButtons = true
           if (this.userBeingEdited.userStatus === 'ENABLED') {
-            this.successMessage = this.$t('userEdit.userCanLogIn')
+            this.successMessage = this.$t('userEdit.userCanLogIn', { login: this.$t('userEdit.loginLink') })
+            this.showLoginLink = true
           } else if (this.userBeingEdited.userStatus === 'REGISTERED') {
             this.successMessage = this.$t('userEdit.userNotActivated')
           }

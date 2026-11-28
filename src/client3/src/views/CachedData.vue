@@ -132,7 +132,8 @@ import { useCacheStore } from '../stores/caches'
 import { AxiosError } from 'axios'
 import { useDynamicConfigStore } from '../stores/dynamicConfig'
 import { useStartupConfigStore } from '../stores/startupConfig'
-import type { CacheItem, ErrorItem, ErrorObj } from '@/types'
+import type { CacheItem, ErrorObj } from '@/types'
+import { getApiErrorMessages } from '@/api/errorHandling'
 import { VITE_PUBLIC_PATH } from '@/api/publicPath'
 
 import api from '@/api'
@@ -206,9 +207,7 @@ export default {
       } else {
         if (error instanceof AxiosError) {
           this.errorObj.errors.push(
-            ...Object.values(error.response?.data.errors as Record<string, ErrorItem>)
-              .map((errorItem: ErrorItem) => errorItem.message)
-              .filter((message) => message !== null)
+            ...(getApiErrorMessages(error) ?? ['An unknown error occurred'])
           )
         } else {
           this.errorObj = { errors: ['An unknown error occurred'] }

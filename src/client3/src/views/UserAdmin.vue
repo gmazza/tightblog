@@ -129,14 +129,32 @@
               <label for="passwordText">{{ $t('userEdit.password') }}</label>
             </td>
             <td class="field">
-              <input
-                id="passwordText"
-                type="password"
-                size="20"
-                v-model="userBeingEdited!!.passwordText"
-                minlength="8"
-                maxlength="20"
-              />
+              <div class="password-input-wrapper">
+                <input
+                  id="passwordText"
+                  :type="showPassword ? 'text' : 'password'"
+                  size="20"
+                  v-model="userBeingEdited!!.passwordText"
+                  minlength="8"
+                  maxlength="20"
+                />
+                <button
+                  type="button"
+                  class="password-toggle"
+                  @click="showPassword = !showPassword"
+                  :aria-label="showPassword ? 'Hide password' : 'Show password'"
+                  :aria-pressed="showPassword"
+                  title="Toggle password visibility"
+                >
+                  <svg viewBox="0 0 24 24" width="18" height="18"
+                       fill="none" stroke="currentColor" stroke-width="2"
+                       stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/>
+                    <circle cx="12" cy="12" r="3"/>
+                    <path v-if="showPassword" d="M3 3l18 18"/>
+                  </svg>
+                </button>
+              </div>
             </td>
 
             <td class="description">{{ $t('userAdmin.tip.password') }}</td>
@@ -148,7 +166,7 @@
             <td class="field">
               <input
                 id="passwordConfirm"
-                type="password"
+                :type="showPassword ? 'text' : 'password'"
                 size="20"
                 v-model="userBeingEdited!!.passwordConfirm"
                 minlength="8"
@@ -330,9 +348,9 @@ import type {
   User,
   UserHasWeblog,
   Weblog,
-  ErrorObj,
-  ErrorItem
+  ErrorObj
 } from '@/types'
+import { getApiErrorMessages } from '@/api/errorHandling'
 
 export default {
   data() {
@@ -348,7 +366,8 @@ export default {
       errorObj: {
         errors: []
       } as ErrorObj,
-      isFetching: true
+      isFetching: true,
+      showPassword: false
     }
   },
   computed: {
@@ -454,9 +473,7 @@ export default {
       } else {
         if (error instanceof AxiosError) {
           this.errorObj.errors.push(
-            ...Object.values(error.response?.data.errors as Record<string, ErrorItem>)
-              .map((errorItem: ErrorItem) => errorItem.message)
-              .filter((message) => message !== null)
+            ...(getApiErrorMessages(error) ?? ['An unknown error occurred'])
           )
         } else {
           this.errorObj = { errors: ['An unknown error occurred'] }
@@ -476,3 +493,33 @@ export default {
   }
 }
 </script>
+
+<style scoped>
+.password-input-wrapper {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.password-input-wrapper input {
+  padding-right: 32px;
+}
+
+.password-toggle {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  border: none;
+  background: transparent;
+  padding: 2px;
+  cursor: pointer;
+  color: #666;
+  display: flex;
+  align-items: center;
+}
+
+.password-toggle:hover {
+  color: #222;
+}
+</style>

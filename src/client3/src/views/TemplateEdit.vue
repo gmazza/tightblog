@@ -97,7 +97,8 @@
 </template>
 
 <script lang="ts">
-import type { Template, ErrorObj, ErrorItem } from '@/types'
+import type { Template, ErrorObj } from '@/types'
+import { getApiErrorMessages } from '@/api/errorHandling'
 import { mapState } from 'pinia'
 import { AxiosError } from 'axios'
 import type { RouteLocationNormalized, NavigationGuardNext } from 'vue-router'
@@ -213,9 +214,7 @@ export default {
       } else {
         if (error instanceof AxiosError) {
           this.errorObj.errors.push(
-            ...Object.values(error.response?.data.errors as Record<string, ErrorItem>)
-              .map((errorItem: ErrorItem) => errorItem.message)
-              .filter((message) => message !== null)
+            ...(getApiErrorMessages(error) ?? ['An unknown error occurred'])
           )
         } else {
           this.errorObj = { errors: ['An unknown error occurred'] }

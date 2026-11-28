@@ -142,7 +142,8 @@
 </template>
 
 <script lang="ts">
-import type { ErrorItem, ErrorObj, WeblogCategory } from '@/types'
+import type { ErrorObj, WeblogCategory } from '@/types'
+import { getApiErrorMessages } from '@/api/errorHandling'
 import * as api from '@/api'
 import { AxiosError } from 'axios'
 import { useConfirmDialog } from '@vueuse/core'
@@ -254,9 +255,7 @@ export default {
       } else {
         if (error instanceof AxiosError) {
           this.errorObj.errors.push(
-            ...Object.values(error.response?.data.errors as Record<string, ErrorItem>)
-              .map((errorItem: ErrorItem) => errorItem.message)
-              .filter((message) => message !== null)
+            ...(getApiErrorMessages(error) ?? ['An unknown error occurred'])
           )
         } else {
           this.errorObj = { errors: ['An unknown error occurred'] }

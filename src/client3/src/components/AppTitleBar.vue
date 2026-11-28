@@ -54,7 +54,7 @@
                 $t('navigationBar.login')
               }}</router-link-->
 
-                  <span v-if="startupConfig?.registrationPolicy != 'DISABLED'">
+                  <span v-if="sessionInfo.registrationPolicy != 'DISABLED'">
                     |
                     <router-link :to="{ name: 'register' }">{{
                       $t('navigationBar.register')

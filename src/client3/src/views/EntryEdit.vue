@@ -503,9 +503,9 @@ import type {
   RecentWeblogEntry,
   Weblog,
   WeblogEntry,
-  ErrorObj,
-  ErrorItem
+  ErrorObj
 } from '@/types'
+import { getApiErrorMessages } from '@/api/errorHandling'
 import { createDefaultWeblogEntry } from '../helpers/factories'
 import { useSessionInfoStore } from '../stores/sessionInfo'
 import { useStartupConfigStore } from '../stores/startupConfig'
@@ -715,9 +715,7 @@ export default {
       } else {
         if (error instanceof AxiosError) {
           this.errorObj.errors.push(
-            ...Object.values(error.response?.data.errors as Record<string, ErrorItem>)
-              .map((errorItem: ErrorItem) => errorItem.message)
-              .filter((message) => message !== null)
+            ...(getApiErrorMessages(error) ?? ['An unknown error occurred'])
           )
         } else {
           this.errorObj = { errors: ['An unknown error occurred'] }

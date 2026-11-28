@@ -64,7 +64,19 @@
             <td width="20%" align="right"><fmt:message key="login.password" /></td>
             <td width="80%">
                 <!-- my password for local development -->
-                <input type="password" name="password" autocomplete="current-password" id="j_password" size="20" onBlur="this.value=this.value.trim()"/>
+                <div class="login-password-wrapper">
+                    <input type="password" name="password" autocomplete="current-password" id="j_password" size="20" onBlur="this.value=this.value.trim()"/>
+                    <button type="button" class="password-visibility-toggle" id="togglePasswordVisibility"
+                            aria-label="Toggle password visibility" aria-controls="j_password" aria-pressed="false"
+                            title="Toggle password visibility">
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
+                             stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/>
+                            <circle cx="12" cy="12" r="3"/>
+                            <path id="passwordVisibilitySlash" d="M3 3l18 18" style="display: none"/>
+                        </svg>
+                    </button>
+                </div>
             </td>
         </tr>
 
@@ -88,3 +100,18 @@
 
     </table>
 </form>
+
+<script>
+    (function () {
+        const passwordInput = document.getElementById('j_password');
+        const toggleButton = document.getElementById('togglePasswordVisibility');
+        const slash = document.getElementById('passwordVisibilitySlash');
+
+        toggleButton.addEventListener('click', function () {
+            const showPassword = passwordInput.type === 'password';
+            passwordInput.type = showPassword ? 'text' : 'password';
+            toggleButton.setAttribute('aria-pressed', String(showPassword));
+            slash.style.display = showPassword ? 'inline' : 'none';
+        });
+    })();
+</script>
