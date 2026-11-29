@@ -141,6 +141,11 @@ public class WeblogManager {
 
     public void removeWeblog(Weblog weblog) {
         // remove contents first, then remove weblog
+        // Although the database has ON DELETE CASCADE / SET NULL constraints on the weblog's child tables,
+        // the explicit deletes below are still needed: Hibernate is unaware of database-level cascades, so
+        // entities already loaded in the persistence context (e.g., WebloggerProperties.mainBlog,
+        // UserWeblogRole) would keep referencing the deleted weblog, causing TransientPropertyValueExceptions
+        // on later flushes.
         weblogTemplateDao.deleteByWeblog(weblog);
         weblogTemplateDao.evictWeblogTemplates(weblog);
         mediaManager.removeAllFiles(weblog);

@@ -412,7 +412,8 @@
   "userEdit": {
     "username": "Username",
     "accountCreated": "Your new user account has been created.",
-    "userCanLogIn": "You may now login.",
+    "userCanLogIn": "You may now {login}.",
+    "loginLink": "login",
     "userNotActivated": "In order to login to the system, your email address must first be verified by clicking the link that has been sent to you.",
     "tip": {
       "username": "Usernames can't be changed on existing accounts.",

@@ -421,6 +421,34 @@ div.optioner {
     border: 1px solid #aaa;
 }
 
+.login-password-wrapper {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+}
+
+.login-password-wrapper input {
+    padding-right: 32px;
+}
+
+.password-visibility-toggle {
+    position: absolute;
+    right: 6px;
+    top: 50%;
+    transform: translateY(-50%);
+    border: none;
+    background: transparent;
+    padding: 2px;
+    cursor: pointer;
+    color: #666;
+    display: flex;
+    align-items: center;
+}
+
+.password-visibility-toggle:hover {
+    color: #222;
+}
+
 /* ======================================================================
 CSS layout and styles for tabbed menus
 ====================================================================== */

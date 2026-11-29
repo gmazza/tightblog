@@ -162,7 +162,8 @@
 </template>
 
 <script lang="ts">
-import type { ErrorItem, ErrorObj, WeblogBookmark } from '@/types'
+import type { ErrorObj, WeblogBookmark } from '@/types'
+import { getApiErrorMessages } from '@/api/errorHandling'
 import { VITE_PUBLIC_PATH } from '@/api/publicPath'
 import * as api from '@/api'
 import { AxiosError } from 'axios'
@@ -285,9 +286,7 @@ export default {
       } else {
         if (error instanceof AxiosError) {
           this.errorObj.errors.push(
-            ...Object.values(error.response?.data.errors as Record<string, ErrorItem>)
-              .map((errorItem: ErrorItem) => errorItem.message)
-              .filter((message) => message !== null)
+            ...(getApiErrorMessages(error) ?? ['An unknown error occurred'])
           )
         } else {
           this.errorObj = { errors: ['An unknown error occurred'] }

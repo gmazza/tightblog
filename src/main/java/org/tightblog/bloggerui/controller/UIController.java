@@ -251,7 +251,7 @@ public class UIController {
             User user = userDao.findEnabledByUserName(principal.getName());
             return getSessionInfo(user, null);
         } else {
-            return new HashMap<>();
+            return getSessionInfo(null, null);
         }
     }
 

@@ -77,6 +77,8 @@ public class WebSecurityConfiguration {
                         .requestMatchers("/tb-ui/app/unsubscribeNotifications").permitAll()
                         // UI Calls
                         .requestMatchers("/tb-ui/app/get-default-blog").permitAll()
+                        .requestMatchers("/tb-ui/app/any/sessioninfo", "/tb-ui/app/authoring/startupconfig")
+                        .permitAll()
                         .requestMatchers("/tb-ui/app/login", "/tb-ui/app/logout", "/tb-ui/app/register",
                                 "/tb-ui/app/relogin").permitAll()
                         .requestMatchers("/tb-ui/app/csrf", "/tb_j_security_check").permitAll()
@@ -84,10 +86,6 @@ public class WebSecurityConfiguration {
                         // below are UI calls that require authentication
                         .requestMatchers("/tb-ui/app/createWeblog").hasAnyAuthority("ADMIN", "BLOGCREATOR")
                         .requestMatchers("/tb-ui/app/scanCode").hasAnyAuthority("MISSING_MFA_SECRET")
-                        .requestMatchers("/tb-ui/app/any/sessioninfo").hasAnyAuthority("ADMIN",
-                                "BLOGCREATOR", "BLOGGER", "MISSING_MFA_SECRET")
-                        .requestMatchers("/tb-ui/app/authoring/startupconfig").hasAnyAuthority("ADMIN",
-                                "BLOGCREATOR", "BLOGGER", "MISSING_MFA_SECRET")
                         .requestMatchers("/tb-ui/app/**").hasAnyAuthority("ADMIN", "BLOGCREATOR", "BLOGGER")
                         .anyRequest().permitAll()
                 )
