@@ -162,6 +162,7 @@ public class WeblogController {
     public ResponseEntity<String> deleteWeblog(@PathVariable String id, Principal p) {
         Weblog weblog = weblogDao.findByIdOrNull(id);
         weblogManager.removeWeblog(weblog);
+        LOG.info("User {} deleted weblog {}", p.getName(), weblog.getHandle());
         return ResponseEntity.noContent().build();
     }
 

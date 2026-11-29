@@ -217,6 +217,8 @@ public class WeblogEntryManager {
     }
 
     public void removeWeblogEntry(WeblogEntry entry) {
+        // Explicit delete still needed despite the database ON DELETE CASCADE, as Hibernate is unaware of
+        // database-level cascades and loaded comments would otherwise reference the deleted entry.
         weblogEntryCommentDao.deleteByWeblogEntry(entry);
         weblogEntryDao.delete(entry);
         weblogManager.saveWeblog(entry.getWeblog(), true);
