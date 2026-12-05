@@ -133,7 +133,6 @@ import { AxiosError } from 'axios'
 import { useDynamicConfigStore } from '@/stores/dynamicConfig'
 import { useStartupConfigStore } from '@/stores/startupConfig'
 import type { CacheItem, ErrorObj } from '@/types'
-import { getApiErrorMessages } from '@/api/errorHandling'
 import { VITE_PUBLIC_PATH } from '@/api/publicPath'
 
 import api from '@/api'
