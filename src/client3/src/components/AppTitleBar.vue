@@ -2,7 +2,7 @@
   <div v-if="!isFetching">
     <div>
       <div class="bannerStatusBox">
-        <table v-if="sessionInfo != null" class="bannerStatusBox" cellpadding="0" cellspacing="0">
+        <table v-if="sessionInfo != null" class="bannerStatusBox">
           <tbody>
             <tr>
               <td class="bannerLeft">
@@ -54,7 +54,7 @@
                 $t('navigationBar.login')
               }}</router-link-->
 
-                  <span v-if="sessionInfo.registrationPolicy != 'DISABLED'">
+                  <span v-if="startupConfig != null && startupConfig.registrationPolicy != 'DISABLED'">
                     |
                     <router-link :to="{ name: 'register' }">{{
                       $t('navigationBar.register')
@@ -72,8 +72,8 @@
 
 <script lang="ts">
 import { defineComponent } from 'vue'
-import { useSessionInfoStore } from '../stores/sessionInfo'
-import { useStartupConfigStore } from '../stores/startupConfig'
+import { useSessionInfoStore } from '@/stores/sessionInfo'
+import { useStartupConfigStore } from '@/stores/startupConfig'
 import { mapState, mapActions } from 'pinia'
 
 export default defineComponent({
@@ -102,13 +102,13 @@ export default defineComponent({
 </script>
 
 <style scoped>
-#banner {
-  margin: 0px;
-  padding: 0px 0px 0px 0px;
-}
 .bannerStatusBox {
   width: 100%;
   font-weight: 500;
+}
+table.bannerStatusBox {
+  border-collapse: collapse;
+  border-spacing: 0;
 }
 div.bannerStatusBox {
   height: 2em;

@@ -3,6 +3,7 @@ package org.tightblog.dto;
 import org.tightblog.domain.WeblogRole;
 
 public record UserHasWeblogDto(
+    String id,
     String userId,
     String weblogId,
     String weblogName,

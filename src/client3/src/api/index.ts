@@ -182,11 +182,11 @@ export default {
       .get<Weblog>(VITE_PUBLIC_PATH + '/authoring/rest/weblog/' + weblogId)
       .then((response) => response.data)
   },
-  upsertWeblog(weblog: Weblog) {
+  upsertWeblog(weblog: Weblog): Promise<Weblog> {
     const urlToUse = weblog.id
       ? VITE_PUBLIC_PATH + '/authoring/rest/weblog/' + weblog.id
       : VITE_PUBLIC_PATH + '/authoring/rest/weblogs'
-    return axios.post(urlToUse, weblog)
+    return axios.post<Weblog>(urlToUse, weblog).then((response) => response.data)
   },
   deleteWeblog(weblogId: string) {
     return axios.delete(VITE_PUBLIC_PATH + '/authoring/rest/weblog/' + weblogId)

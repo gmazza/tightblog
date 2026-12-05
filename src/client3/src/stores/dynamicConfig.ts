@@ -4,19 +4,22 @@ import * as api from '@/api'
 import type { User, Weblog, WebloggerProperties } from '@/types'
 
 type State = {
-  webloggerProperties: WebloggerProperties
+  webloggerProperties: WebloggerProperties | null
   weblogList: Weblog[]
   userList: User[]
 }
 
 export const useDynamicConfigStore = defineStore('dynamicConfig', {
   state: (): State => ({
-    webloggerProperties: {},
+    webloggerProperties: null,
     weblogList: [],
     userList: []
   }),
   getters: {
     getWebloggerProperties(): WebloggerProperties {
+      if (!this.webloggerProperties) {
+        throw new Error('Weblogger properties not loaded')
+      }
       return this.webloggerProperties
     },
     getWeblogList(): Weblog[] {

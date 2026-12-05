@@ -15,7 +15,7 @@
   </div>
 </template>
 
-<script>
+<script lang="ts">
 export default {
   //   https://vuejs.org/v2/guide/components.html#Using-v-model-on-Components
   props: {

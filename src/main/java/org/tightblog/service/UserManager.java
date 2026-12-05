@@ -218,6 +218,7 @@ public class UserManager {
                 weblogEntryCommentDao.countByWeblogAndStatusUnapproved(uwr.getWeblog());
 
         return new UserHasWeblogDto(
+                uwr.getId(),
                 uwr.getUser().getUserName(),
                 uwr.getWeblog().getId(),
                 uwr.getWeblog().getName(),

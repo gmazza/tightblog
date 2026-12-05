@@ -4,7 +4,17 @@ export * from './interfaces/users'
 import type { User, GlobalRole, UserStatus } from './interfaces/users'
 import type { SharedTheme } from './interfaces/templates'
 
-export interface CacheItem {}
+export interface CacheItem {
+  cacheHandlerId: string,
+  cacheRequestCount: number,
+  cacheHitRate: number,
+  cacheHitCount: number,
+  cacheMissCount: number,
+  estimatedSize: number,
+  requestsHandledBy304: number,
+  incomingRequests: number,
+  maxEntries: number,
+}
 
 export interface Comment {
   id: string
@@ -46,10 +56,17 @@ export interface ErrorItem {
   message: string | null
 }
 
+export type RegistrationOption = 'APPROVAL_REQUIRED' | 'DISABLED'
+
+export type BlogHtmlLevel = 'NONE' | 'LIMITED' | 'BASIC' | 'BASIC_IMAGES' | 'RELAXED' | 'RELAXED_IFRAMES' | 'OFF'
+
 export interface LookupValues {
   dateSortByOptions: Array<LookupDateSortBy>
   entryStatusOptions: Array<PublishStatus>
+  registrationOptions: Array<RegistrationOption>
   commentApprovalStatuses: Array<CommentStatus>
+  commentHtmlLevels: Array<BlogHtmlLevel>
+  blogHtmlLevels: Array<BlogHtmlLevel>
   commentDayOptions: Array<number>
   editFormats: Array<EditFormat>
   locales: { [key: string]: string }
@@ -84,9 +101,12 @@ export interface StartupConfig {
   registrationPolicy: string
   absoluteSiteURL: string
   mfaEnabled: boolean
+  searchEnabled: boolean
+  showMediaFileTab: boolean
 }
 
 export interface UserHasWeblog {
+    id: string
     userId: string
     weblogId: string
     weblogName: string
@@ -124,11 +144,13 @@ export interface Weblog {
 }
 
 export interface CommentPolicy {
+  constant: string
   level: number
   label: CommentPolicyLabel
 }
 
 export interface SpamPolicy {
+  constant: string
   level: number
   label: SpamPolicyLabel
 }
@@ -217,9 +239,17 @@ export interface WeblogEntryQueryParams {
 }
 
 export interface WebloggerProperties {
-  usersCustomizeThemes?: boolean
-  commentPolicy?: CommentPolicyLabel
+  mainBlogId?: string
+  registrationPolicy: string
   commentPolicyLevel?: number
   spamPolicyLevel?: number
+  usersCreateBlogs: boolean
+  blogHtmlPolicy: string
+  usersCustomizeThemes?: boolean
+  defaultAnalyticsCode?: string
   usersOverrideAnalyticsCode?: boolean
+  commentHtmlPolicyLevel: number
+  usersCommentNotifications: boolean
+  globalSpamFilter: string
+  maxFileUploadsSizeMb: number
 }

@@ -133,6 +133,11 @@
                 minlength="8"
                 maxlength="20"
                 autocomplete="new-password"
+                aria-describedby="passwordMatchMessage"
+              />
+              <PasswordMatchMessage
+                :password="userBeingEdited.passwordText"
+                :password-confirm="userBeingEdited.passwordConfirm"
               />
             </td>
             <td class="description"></td>
@@ -143,7 +148,12 @@
       <br />
 
       <div class="control" v-show="!hideButtons">
-        <button type="button" class="buttonBox" v-on:click="updateUser()">
+        <button
+          type="button"
+          class="buttonBox"
+          :disabled="sessionInfo.authenticatedUser == null && !registrationReady"
+          v-on:click="updateUser()"
+        >
           {{ $t(varText.saveButtonText) }}
         </button>
         <button type="button" class="buttonBox" v-on:click="cancelChanges()">
@@ -162,8 +172,10 @@ import * as api from '@/api'
 import { AxiosError } from 'axios'
 import { VITE_PUBLIC_PATH } from '@/api/publicPath'
 import { getApiErrorMessages } from '@/api/errorHandling'
+import PasswordMatchMessage from '@/components/PasswordMatchMessage.vue'
 
 export default {
+  components: { PasswordMatchMessage },
   data: function () {
     return {
       userBeingEdited: {} as User,
@@ -180,6 +192,17 @@ export default {
   },
   computed: {
     ...mapState(useSessionInfoStore, ['sessionInfo']),
+    registrationReady: function (): boolean {
+      const { userName, screenName, emailAddress, passwordText, passwordConfirm } = this.userBeingEdited
+      return !!(
+        userName?.trim() &&
+        screenName?.trim() &&
+        emailAddress?.trim() &&
+        passwordText?.trim() &&
+        passwordConfirm &&
+        passwordText === passwordConfirm
+      )
+    },
     varText: function () {
       if (this.sessionInfo.authenticatedUser == null) {
         return {

@@ -131,7 +131,7 @@
           {{ mediaFileData.contentType }}
           <b>{{ $t('mediaFileEdit.fileSize') }}</b
           >:
-          {{ mediaFileData.length }}
+          {{ mediaFileData.sizeInBytes }}
           <b>{{ $t('mediaFileEdit.fileDimensions') }}</b
           >: {{ mediaFileData.width }} x {{ mediaFileData.height }} pixels
         </td>

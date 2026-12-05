@@ -60,7 +60,7 @@
             <td class="field">
               <select v-model="webloggerProps.registrationPolicy" size="1" required>
                 <option
-                  v-for="(value, key) in lookupValues.registrationOptions"
+                  v-for="(value, key) in lookupValues?.registrationOptions"
                   :key="key"
                   :value="key"
                 >
@@ -93,7 +93,7 @@
             <td class="label">{{ $t('globalConfig.htmlSafelistLevel') }}</td>
             <td class="field">
               <select v-model="webloggerProps.blogHtmlPolicy" size="1" required>
-                <option v-for="(value, key) in lookupValues.blogHtmlLevels" :key="key" :value="key">
+                <option v-for="(value, key) in lookupValues?.blogHtmlLevels" :key="key" :value="key">
                   {{ $t(value) }}
                 </option>
               </select>
@@ -111,7 +111,7 @@
               {{ $t('globalConfig.tip.allowCustomTheme') }}
             </td>
           </tr>
-          <tr v-if="startupConfig.showMediaFileTab">
+          <tr v-if="startupConfig?.showMediaFileTab">
             <td class="label">
               {{ $t('globalConfig.maxMediaFileAllocationMb') }}
             </td>
@@ -159,9 +159,9 @@
           <tr>
             <td class="label">{{ $t('globalConfig.enableComments') }}</td>
             <td class="field">
-              <select v-model="webloggerProps.commentPolicy" size="1" required>
+              <select v-model="webloggerProps.commentPolicyLevel" size="1" required>
                 <option
-                  v-for="commentoption in lookupValues.commentOptionList"
+                  v-for="commentoption in lookupValues?.commentOptionList"
                   :value="commentoption.constant"
                   :key="commentoption.constant"
                 >
@@ -172,15 +172,15 @@
             <td class="description"></td>
           </tr>
         </thead>
-        <thead v-show="webloggerProps.commentPolicy != 'NONE'">
+        <thead v-show="webloggerProps.commentPolicyLevel != 0">
           <tr>
             <td class="label">
               {{ $t('globalConfig.commentHtmlSafelistLevel') }}
             </td>
-            <td class="field">
-              <select v-model="webloggerProps.commentHtmlPolicy" size="1" required>
+            <td class="field">  usersOverrideAnalyticsCode?: boolean
+              <select v-model="webloggerProps.commentHtmlPolicyLevel" size="1" required>
                 <option
-                  v-for="(value, key) in lookupValues.commentHtmlLevels"
+                  v-for="(value, key) in lookupValues?.commentHtmlLevels"
                   :key="key"
                   :value="key"
                 >
@@ -195,9 +195,9 @@
           <tr>
             <td class="label">{{ $t('globalConfig.spamPolicy') }}</td>
             <td class="field">
-              <select v-model="webloggerProps.spamPolicy" size="1" required>
+              <select v-model="webloggerProps.spamPolicyLevel" size="1" required>
                 <option
-                  v-for="spamoption in lookupValues.spamOptionList"
+                  v-for="spamoption in lookupValues?.spamOptionList"
                   :key="spamoption.constant"
                   :value="spamoption.constant"
                 >
@@ -241,9 +241,9 @@
 </template>
 
 <script lang="ts">
-import type { ErrorObj, Weblog, WebloggerProperties } from '../types'
-import { useStartupConfigStore } from '../stores/startupConfig'
-import { useDynamicConfigStore } from '../stores/dynamicConfig'
+import type { ErrorObj, Weblog, WebloggerProperties } from '@/types'
+import { useStartupConfigStore } from '@/stores/startupConfig'
+import { useDynamicConfigStore } from '@/stores/dynamicConfig'
 import { AxiosError } from 'axios'
 import { mapState, mapActions } from 'pinia'
 import { VITE_PUBLIC_PATH } from '@/api/publicPath'
@@ -264,7 +264,7 @@ export default {
     ...mapState(useStartupConfigStore, ['startupConfig', 'lookupValues']),
     ...mapState(useDynamicConfigStore, ['weblogList', 'webloggerProperties']),
     visibleWeblogs: function () {
-      return this.weblogList.filter((w: Weblog) => w.visible === true)
+      return this.weblogList.filter((w: Weblog) => w.visible)
     }
   },
   methods: {
@@ -276,16 +276,6 @@ export default {
     ...mapActions(useStartupConfigStore, ['loadStartupConfig', 'loadLookupValues']),
     loadWebloggerProps: function () {
       this.webloggerProps = JSON.parse(JSON.stringify(this.webloggerProperties))
-    },
-    loadMetadata: function () {
-      this.loadStartupConfig().then(
-        () => {},
-        (error) => this.commonErrorResponse(error, null)
-      )
-      this.loadLookupValues().then(
-        () => {},
-        (error) => this.commonErrorResponse(error, null)
-      )
     },
     updateProperties: async function () {
       try {

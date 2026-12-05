@@ -428,7 +428,9 @@
     "screenname": "Screen Name",
     "email": "Email",
     "password": "Password",
-    "passwordConfirm": "Password (Confirm)"
+    "passwordConfirm": "Password (Confirm)",
+    "passwordsMatch": "Passwords match",
+    "passwordsDoNotMatch": "Passwords don't match"
   },
   "weblogConfig": {
     "updateTitle": "Weblog Settings",

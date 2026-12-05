@@ -31,7 +31,7 @@
         {{ entryId ? $t('entryEdit.editTitle') : $t('entryEdit.addTitle') }}
       </h2>
 
-      <table class="entryEditTable" cellpadding="0" cellspacing="0" style="width: 100%">
+      <table class="entryEditTable" style="width: 100%">
         <tr>
           <td class="entryEditFormLabel">
             <label for="title">{{ $t('entryEdit.entryTitle') }}</label>
@@ -80,7 +80,7 @@
               <a id="permalink" v-bind:href="entry.permalink" target="_blank">{{
                 entry.permalink
               }}</a>
-              <img src="@/assets/launch-link.png" />
+              <img src="@/assets/launch-link.png"  alt="Launch link"/>
             </span>
             <span v-show="entry.status != 'PUBLISHED'">
               {{ entry.permalink }}
@@ -350,7 +350,7 @@
                 </div>
 
                 <div v-show="recentEntries.DRAFT && recentEntries.DRAFT.length > 0">
-                  <hr size="1" noshade="noshade" />
+                  <hr class="sidebar-divider" />
                   <h3>
                     {{ $t('entryEdit.draftEntries') }}
                   </h3>
@@ -381,7 +381,7 @@
                 </div>
 
                 <div v-show="recentEntries.PUBLISHED && recentEntries.PUBLISHED.length > 0">
-                  <hr size="1" noshade="noshade" />
+                  <hr class="sidebar-divider" />
                   <h3>
                     {{ $t('entryEdit.publishedEntries') }}
                   </h3>
@@ -412,7 +412,7 @@
                 </div>
 
                 <div v-show="recentEntries.SCHEDULED && recentEntries.SCHEDULED.length > 0">
-                  <hr size="1" noshade="noshade" />
+                  <hr class="sidebar-divider" />
                   <h3>
                     {{ $t('entryEdit.scheduledEntries') }}
                   </h3>
@@ -498,27 +498,21 @@
 </template>
 
 <script lang="ts">
-import type {
-  PublishStatus,
-  RecentWeblogEntry,
-  Weblog,
-  WeblogEntry,
-  ErrorObj
-} from '@/types'
-import { getApiErrorMessages } from '@/api/errorHandling'
-import { createDefaultWeblogEntry } from '../helpers/factories'
-import { useSessionInfoStore } from '../stores/sessionInfo'
-import { useStartupConfigStore } from '../stores/startupConfig'
-import { useDynamicConfigStore } from '../stores/dynamicConfig'
-import type { RouteLocationNormalized, NavigationGuardNext } from 'vue-router'
-import { AxiosError } from 'axios'
-import { mapState, mapActions } from 'pinia'
-import { formatDateToMinute, formatDateTime } from '../helpers'
+import type {ErrorObj, PublishStatus, RecentWeblogEntry, Weblog, WeblogEntry} from '@/types'
+import {getApiErrorMessages} from '@/api/errorHandling'
+import {createDefaultWeblogEntry} from '@/helpers/factories'
+import {useSessionInfoStore} from '@/stores/sessionInfo'
+import {useStartupConfigStore} from '@/stores/startupConfig'
+import {useDynamicConfigStore} from '@/stores/dynamicConfig'
+import type {NavigationGuardNext, RouteLocationNormalized} from 'vue-router'
+import {AxiosError} from 'axios'
+import {mapActions, mapState, mapStores} from 'pinia'
+import {formatDateTime, formatDateToMinute} from '@/helpers'
 import api from '@/api'
-import { useConfirmDialog } from '@vueuse/core'
+import {useConfirmDialog} from '@vueuse/core'
 import VueDatePicker from '@vuepic/vue-datepicker'
 import '@vuepic/vue-datepicker/dist/main.css'
-import { VITE_PUBLIC_PATH } from '@/api/publicPath'
+import {VITE_PUBLIC_PATH} from '@/api/publicPath'
 
 const confirmLeaveNoSaveDialogObj = useConfirmDialog()
 const confirmDeleteDialogObj = useConfirmDialog()
@@ -564,10 +558,11 @@ export default {
   computed: {
     ...mapState(useStartupConfigStore, ['lookupValues']),
     ...mapState(useDynamicConfigStore, ['webloggerProperties']),
-    commentingActive: function () {
-      return (
-        this.webloggerProperties.commentPolicy !== 'NONE' && this.weblog.commentPolicy !== 'NONE'
-      )
+    ...mapStores(useDynamicConfigStore),
+
+    commentingActive(): boolean {
+      const props = this.dynamicConfigStore.getWebloggerProperties
+      return props.commentPolicyLevel !== 0 && this.weblog.commentPolicy !== 'NONE'
     },
     formIsDirty: function () {
       return (
@@ -629,8 +624,7 @@ export default {
     },
     getRecentEntries: async function (entryType: PublishStatus) {
       try {
-        const response = await api.loadRecentEntries(this.weblogId, entryType)
-        this.recentEntries[entryType] = response
+        this.recentEntries[entryType] = await api.loadRecentEntries(this.weblogId, entryType)
       } catch (error) {
         this.commonErrorResponse(error as AxiosError)
       }
@@ -691,9 +685,6 @@ export default {
     },
     previewEntry: function () {
       window.open(this.entry.previewUrl)
-    },
-    updateTags: function (tagsString: string) {
-      this.entry.tagsAsString = tagsString
     },
     messageClear: function () {
       this.errorObj = { errors: [] }
@@ -784,4 +775,14 @@ export default {
 }
 </script>
 
-<style scoped></style>
+<style scoped>
+.entryEditTable {
+  border-collapse: collapse;
+  border-spacing: 0;
+}
+
+.sidebar-divider {
+  border: 0;
+  border-top: 1px solid #808080;
+}
+</style>
