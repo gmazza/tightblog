@@ -85,7 +85,7 @@
               <button
                 type="button"
                 v-if="item.maxEntries > 0"
-                v-on:click="clearCache(item.cacheHandlerId)"
+                v-on:click="clearCache(item)"
               >
                 {{ $t('cachedData.clear') }}
               </button>
@@ -109,7 +109,7 @@
         </button>
         <br /><br />
 
-        <div v-if="startupConfig.searchEnabled">
+        <div v-if="startupConfig?.searchEnabled">
           {{ $t('cachedData.promptIndex') }}:
           <br />
           <select v-model="weblogToReindex" size="1" required>
@@ -128,12 +128,11 @@
 
 <script lang="ts">
 import { mapState, mapActions } from 'pinia'
-import { useCacheStore } from '../stores/caches'
+import { useCacheStore } from '@/stores/caches'
 import { AxiosError } from 'axios'
-import { useDynamicConfigStore } from '../stores/dynamicConfig'
-import { useStartupConfigStore } from '../stores/startupConfig'
+import { useDynamicConfigStore } from '@/stores/dynamicConfig'
+import { useStartupConfigStore } from '@/stores/startupConfig'
 import type { CacheItem, ErrorObj } from '@/types'
-import { getApiErrorMessages } from '@/api/errorHandling'
 import { VITE_PUBLIC_PATH } from '@/api/publicPath'
 
 import api from '@/api'

@@ -115,7 +115,7 @@
                 <!-- Only admins get access to theme and config settings -->
                 <!--span v-if="uw.role == 'OWNER'"-->
                 <!-- And only show theme option if custom themes are enabled -->
-                <span v-if="webloggerProperties.usersCustomizeThemes">
+                <span v-if="webloggerProperties?.usersCustomizeThemes">
                   <img src="@/assets/layout.png" />
                   <router-link
                     :to="{

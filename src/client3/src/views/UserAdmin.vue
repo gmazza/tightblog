@@ -172,6 +172,11 @@
                 minlength="8"
                 maxlength="20"
                 autocomplete="new-password"
+                aria-describedby="passwordMatchMessage"
+              />
+              <PasswordMatchMessage
+                :password="userBeingEdited.passwordText"
+                :password-confirm="userBeingEdited.passwordConfirm"
               />
             </td>
 
@@ -183,7 +188,7 @@
               <label for="userStatus">{{ $t('userAdmin.userStatus') }}</label>
             </td>
             <td class="field">
-              <select id="userStatus" v-model="userBeingEdited.status" size="1">
+              <select id="userStatus" v-model="userBeingEdited.userStatus" size="1">
                 <option v-for="(value, key) in lookupValues!!.userStatuses" :value="key" :key="key">
                   {{ value }}
                 </option>
@@ -351,8 +356,10 @@ import type {
   ErrorObj
 } from '@/types'
 import { getApiErrorMessages } from '@/api/errorHandling'
+import PasswordMatchMessage from '@/components/PasswordMatchMessage.vue'
 
 export default {
+  components: { PasswordMatchMessage },
   data() {
     return {
       urlRoot: VITE_PUBLIC_PATH + '/admin/rest/useradmin/',

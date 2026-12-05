@@ -22,8 +22,8 @@ export const useSessionInfoStore = defineStore('sessionInfo', {
     getUserWeblogs(): UserHasWeblog[] {
       return this.userWeblogs
     },
-    getWeblog(): (id: String) => Weblog | null {
-      return (id: String): Weblog | null => {
+    getWeblog(): (id: string) => Weblog | null {
+      return (id: string): Weblog | null => {
         const weblog = findById(this.cachedWeblogs, id)
         if (!weblog) return null
         return {
@@ -69,7 +69,9 @@ export const useSessionInfoStore = defineStore('sessionInfo', {
       const updatedWeblog = await api
         .upsertWeblog(weblog)
         .catch((error: String) => console.log('upsert weblog error: ', error))
-      upsert(this.cachedWeblogs, updatedWeblog)
+      if (updatedWeblog != null) {
+        upsert(this.cachedWeblogs, updatedWeblog)
+      }
       this.loadUserWeblogs()
     },
     async deleteWeblog(weblogId: string) {

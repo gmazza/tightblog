@@ -1,11 +1,18 @@
 import { format } from 'date-fns'
 
-export const findById = (resources, id) => {
-  if (!resources) return null
-  return resources.find((r) => r.id === id)
+type ResourceWithId = {
+  id?: string
 }
 
-export const upsert = (resource, item) => {
+export const findById = <T extends ResourceWithId>(
+  resources: T[] | null | undefined,
+  id: string
+): T | null => {
+  if (!resources) return null
+  return resources.find((r) => r.id === id) ?? null
+}
+
+export const upsert = <T extends ResourceWithId>(resource: T[], item: T): void => {
   const index = resource.findIndex((r) => r.id === item.id)
   if (item.id && index !== -1) {
     resource[index] = item

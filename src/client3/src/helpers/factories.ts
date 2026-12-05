@@ -9,12 +9,9 @@ export function createDefaultWeblogEntry(): WeblogEntry {
     notes: '',
     anchor: '',
     commentDays: 0, // Replace with appropriate default value
-    category: { id: '', name: '' },
+    categoryName: '',
     tags: [],
     tagsAsString: '',
-    hours: 0,
-    minutes: 0,
-    dateString: '',
     permalink: '',
     previewUrl: '',
     status: 'DRAFT',
@@ -24,6 +21,7 @@ export function createDefaultWeblogEntry(): WeblogEntry {
     enclosureUrl: '',
     commentCountIncludingUnapproved: 0,
     editFormat: 'HTML', // Replace with appropriate default value
+    publishTime: new Date(),
     updateTime: new Date()
   }
 }

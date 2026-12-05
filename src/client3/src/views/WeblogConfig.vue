@@ -67,8 +67,8 @@
                 v-model="weblog.handle"
                 size="30"
                 maxlength="30"
-                :required="weblogId == null ? true : false"
-                :readonly="weblogId == null ? false : true"
+                :required="weblogId == null"
+                :readonly="weblogId != null"
               />
               <br />
               <span style="font-size: 70%">
@@ -110,7 +110,7 @@
                     startupConfig.absoluteSiteURL +
                     lookupValues?.sharedThemeMap[weblog.theme].previewPath
                   "
-                />
+                 alt="Theme preview"/>
               </div>
             </td>
             <td class="description">{{ $t('weblogConfig.tip.theme') }}</td>
@@ -174,7 +174,7 @@
             <td class="description">{{ $t('weblogConfig.tip.timezone') }}</td>
           </tr>
 
-          <tr v-if="webloggerProperties.usersOverrideAnalyticsCode">
+          <tr v-if="webloggerProps.usersOverrideAnalyticsCode">
             <td class="label">
               {{ $t('weblogConfig.analyticsTrackingCode') }}
             </td>
@@ -192,7 +192,7 @@
           </tr>
         </tbody>
 
-        <tbody v-if="webloggerProperties.commentPolicy != 'NONE'">
+        <tbody v-if="webloggerProps.commentPolicyLevel != 0">
           <tr>
             <td colspan="3">
               <h2>{{ $t('weblogConfig.commentSettings') }}</h2>
@@ -326,10 +326,10 @@
 <script lang="ts">
 import type { Weblog, ErrorObj } from '@/types'
 import { getApiErrorMessages } from '@/api/errorHandling'
-import { useSessionInfoStore } from '../stores/sessionInfo'
-import { useStartupConfigStore } from '../stores/startupConfig'
-import { useDynamicConfigStore } from '../stores/dynamicConfig'
-import { mapState, mapActions } from 'pinia'
+import { useSessionInfoStore } from '@/stores/sessionInfo'
+import { useStartupConfigStore } from '@/stores/startupConfig'
+import { useDynamicConfigStore } from '@/stores/dynamicConfig'
+import { mapState, mapActions, mapStores } from 'pinia'
 import { AxiosError } from 'axios'
 import { useConfirmDialog } from '@vueuse/core'
 import { VITE_PUBLIC_PATH } from '@/api/publicPath'
@@ -376,19 +376,20 @@ export default {
   computed: {
     ...mapState(useSessionInfoStore, ['sessionInfo']),
     ...mapState(useStartupConfigStore, ['startupConfig', 'lookupValues']),
-    ...mapState(useDynamicConfigStore, ['webloggerProperties']),
+    ...mapStores(useDynamicConfigStore),
+    webloggerProps: function () {
+      return this.dynamicConfigStore.getWebloggerProperties
+    },
     deleteDialog: function () {
       return deleteDialogObj
     },
     commentingActive: function () {
-      return (
-        this.webloggerProperties.commentPolicy !== 'NONE' && this.weblog.commentPolicy !== 'NONE'
-      )
+      return this.webloggerProps.commentPolicyLevel !== 0 && this.weblog.commentPolicy !== 'NONE'
     },
     filteredSpamOptions: function () {
       if (this.lookupValues && this.lookupValues.spamOptionList) {
         return this.lookupValues.spamOptionList.filter(
-          (item: { level: number }) => item.level >= this.webloggerProperties.spamPolicyLevel!
+          (item: { level: number }) => item.level >= this.webloggerProps.spamPolicyLevel!
         )
       } else {
         return []
@@ -397,7 +398,7 @@ export default {
     filteredCommentOptions: function () {
       if (this.lookupValues && this.lookupValues.commentOptionList) {
         return this.lookupValues.commentOptionList.filter(
-          (item: { level: number }) => item.level <= this.webloggerProperties.commentPolicyLevel!
+          (item: { level: number }) => item.level <= this.webloggerProps.commentPolicyLevel!
         )
       } else {
         return []
